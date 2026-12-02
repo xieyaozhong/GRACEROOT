@@ -1,6 +1,6 @@
 # 綠維康生技 / GRACEROOT
 
-企業與三品牌的響應式展示網站，發布於 https://xieyaozhong.github.io/GRACEROOT/ 。
+企業、三品牌與合作夥伴的多頁響應式展示網站，發布於 https://xieyaozhong.github.io/GRACEROOT/ 。
 
 ## 預覽與檢查
 
@@ -33,3 +33,17 @@ GLB 包含實體幾何、PBR 材質與內嵌貼圖，經 Khronos glTF Validator 
 視覺研究參考 [Aesop](https://www.aesop.com/)、[Audo Copenhagen](https://audocph.com/) 與 [Typology](https://us.typology.com/) 的編輯式布局、留白與商品聚焦方式；未複製其商標、攝影或網站程式。首頁概念圖使用內建 imagegen 生成，原始提示記於 [assets/IMAGE-PROMPT.txt](assets/IMAGE-PROMPT.txt)。
 
 已檢查桌面與手機版導覽、模型切換、縮放、鍵盤操作、自轉開關與響應式寬度；`npm run check` 檢查資產路徑、HTML 錨點、JS 語法與 GLB 結構。
+
+## 營運架構更新（2026-12-02）
+
+- `index.html`：企業入口，提供 OEM／ODM 與品牌探索兩條路徑。
+- `shop.html`：三品牌館、品牌篩選與市場狀態；中國大陸市場尚未開放。
+- `inquiry.html`：代工／品牌／通路介紹，以及本機需求草稿下載。
+- `partners.html`：KOL／KOC／團購合作介紹、本機合作資料下載與退款分潤試算。
+- `site.js`：共用導覽、繁簡切換。OpenCC 1.4.2 的轉換模組與授權檔案放在 `vendor/opencc/`；只有簡體顯示時才載入。語言偏好儲存於瀏覽器，表單資料不持久儲存或上傳。
+
+正式商用主機、實品 SKU、售價、聯絡管道、會員、支付、訂單、庫存及分潤後台尚未接入。本版本提供品牌展示與需求準備工具，不接受訂購、申請或付款。GitHub Pages 上的公開頁維持展示用途；正式交易平台需遷往適合的商用服務。
+
+驗證指令 `npm run check` 涵蓋四頁跨頁連結、ARIA 參照、JavaScript 語法、GLB、分潤四捨五入與退款情境、繁簡轉換模組。
+
+同步保留遠端 `44b73b8` 的公司英文名稱、公司介紹、四項技術平台、產品選集與 `assets/materials/` 品牌素材。既有品牌素材與 3D 概念展示分別標示，不將概念模型當作實品規格。

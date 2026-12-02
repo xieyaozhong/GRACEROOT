@@ -1,18 +1,12 @@
 const $ = (selector) => document.querySelector(selector);
-const menu = $('.menu-toggle'), nav = $('#main-nav');
-function closeMenu() { nav.classList.remove('is-open'); menu.setAttribute('aria-expanded', 'false'); }
-menu.addEventListener('click', () => { const open = nav.classList.toggle('is-open'); menu.setAttribute('aria-expanded', String(open)); });
-nav.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
-document.addEventListener('keydown', event => { if (event.key === 'Escape' && nav.classList.contains('is-open')) { closeMenu(); menu.focus(); } });
-document.addEventListener('click', event => { if (!event.target.closest('.site-header')) closeMenu(); });
-window.matchMedia('(min-width: 681px)').addEventListener('change', closeMenu);
-
 const products = {
   grace: { brand: 'GRACEROOT', category: 'FAITH & LIFE · OBJECT CONCEPT', title: '把心意，寫進日常。', copy: '象牙白書封、深綠布紋書脊與細緻金色十字。用一冊安靜的筆記本，承載思考、記錄與祝福。', form: '精裝筆記本', material: '織紋書封 · 金色細節', color: '象牙白與森林綠', hex: '#6c7959', file: 'graceroot-journal-concept.glb' },
   niaier: { brand: 'Niaier', category: 'PERSONAL CARE · PACKAGING CONCEPT', title: '溫柔，有了形狀。', copy: '圓潤的瓶肩、霧面粉膚色與細緻金屬頸圈。以安靜的線條，呈現 Niaier 對日常保養的想像。', form: '壓頭瓶', material: '霧面瓶身 · 香檳金頸圈', color: '柔霧粉膚', hex: '#d2a99b', file: 'niaier-pump-bottle-concept.glb' },
   yanyu: { brand: 'YAN YU', category: 'NEST & WELLNESS · PACKAGING CONCEPT', title: '珍重，每一份日常。', copy: '透亮的厚壁玻璃、香檳金瓶蓋與輕盈的米白標籤。以光線穿透器物的層次，描繪燕遇的精緻日常。', form: '玻璃罐', material: '透明玻璃 · 細紋金屬蓋', color: '透亮琥珀金', hex: '#bf9d5d', file: 'yanyu-glass-jar-concept.glb' }
 };
-let selected = 'niaier', viewer, viewerPromise, modulePromise, rotating = false;
+const requestedProduct = new URLSearchParams(location.search).get('product');
+let selected = Object.hasOwn(products, requestedProduct) ? requestedProduct : 'niaier';
+let viewer, viewerPromise, modulePromise, rotating = false;
 const tabs = [...document.querySelectorAll('.product-tabs [role="tab"]')];
 const controls = ['#zoom-out', '#zoom-in', '#reset-view', '#auto-rotate'];
 const getModule = () => modulePromise ??= import('./product-viewer.js');
@@ -75,10 +69,11 @@ $('#download-model').disabled = false;
 $('#download-model').addEventListener('click', () => { const p = products[selected]; downloadFile(`assets/models/${p.file}`, p.file); $('#model-status').textContent = `${p.brand} 概念模型已開始下載`; });
 $('#download-brief').addEventListener('click', () => {
   const brief = '\uFEFF綠維康生技｜合作需求清單\n\n此清單供您自行整理需求，不會上傳或傳送任何資料。正式聯絡方式確認後公布。\n\n品牌／公司名稱：\n合作方向：保養品 OEM／ODM、保健食品 OEM／ODM、品牌開發、通路合作\n產品想法與用途：\n目標客群與市場：\n預期劑型／包裝方向：\n希望討論的配方與原料需求：\n預計數量與預算範圍：\n期望時程：\n現有品牌或產品資料：\n其他希望討論的事項：\n\n備註：網頁商品與 3D 模型皆為設計概念，非量產規格或報價。\n';
-  const url = URL.createObjectURL(new Blob([brief], { type: 'text/plain;charset=utf-8' }));
+  const url = URL.createObjectURL(new Blob([globalThis.siteText?.toDisplay(brief) ?? brief], { type: 'text/plain;charset=utf-8' }));
   downloadFile(url, '綠維康生技-合作需求清單.txt'); setTimeout(() => URL.revokeObjectURL(url), 10000);
 });
 const previews = [];
+updateProduct(selected);
 if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(entries => entries.forEach(async entry => {
     if (!entry.isIntersecting) return;
