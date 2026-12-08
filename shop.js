@@ -26,16 +26,3 @@ filters.forEach(button => button.addEventListener('click', () => { selected = bu
 market.addEventListener('change', () => updateStore());
 document.querySelector('#return-taiwan').addEventListener('click', () => { market.value='TW'; updateStore(); market.focus(); });
 updateStore(false);
-let previewModule;
-const previewObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-  entries.forEach(async entry => {
-    if (!entry.isIntersecting) return;
-    previewObserver.unobserve(entry.target);
-    try {
-      previewModule ??= import('./product-viewer.js');
-      (await previewModule).mountProductPreview(entry.target,entry.target.dataset.preview);
-      entry.target.classList.add('is-ready');
-    } catch { /* Keep the brand wordmark if WebGL is unavailable. */ }
-  });
-}, { rootMargin:'150px' }) : null;
-document.querySelectorAll('[data-preview]').forEach(element => previewObserver?.observe(element));
