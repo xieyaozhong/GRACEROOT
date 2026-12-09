@@ -10,6 +10,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const lerp = (from, to, amount) => from + (to - from) * amount;
 let motionOn = !reduced.matches;
+document.documentElement.classList.add('has-motion');
 
 /* One requestAnimationFrame loop that only keeps running while something is still moving. */
 const tasks = new Set();
@@ -67,7 +68,7 @@ const observer = motionOn && 'IntersectionObserver' in window ? new Intersection
 // At the very end of the page, anything still waiting on screen is shown at once.
 tasks.add(() => {
   if (!scrollDirty || !waiting.size) return;
-  if (scrollY + innerHeight < document.documentElement.scrollHeight - 4) return;
+  if (scrollY + innerHeight < document.documentElement.scrollHeight - 48) return;
   for (const trigger of [...waiting.keys()]) if (trigger.getBoundingClientRect().top < innerHeight) release(trigger);
 });
 
@@ -145,7 +146,7 @@ function setupReveals() {
     ['.product-information', 0], ['.about-copy > :not(.eyebrow):not(h2)', 90],
     ['.material-tech-grid article', 110], ['.service', 80],
     ['.home-partners-inner > div:last-child > *', 90], ['.contact-copy > *', 90],
-    ['.footer-top > *', 90], ['.footer-bottom > *', 70],
+    ['.footer-top > *', 90],
     ['.store-toolbar > *', 100], ['.store-result', 0], ['.market-empty', 0], ['.store-faq details', 80],
     ['.page-crosslink .shell > *', 120],
     ['.inquiry-direction-grid article', 110], ['.inquiry-process li', 110],
@@ -167,6 +168,9 @@ function setupReveals() {
     if (!eyebrow.closest('.hero, .page-hero, .partners-hero')) tag(eyebrow, 'reveal');
   }
   stagger('main :is(.heading-note, .partners-section-heading > p)', 'reveal', 0, 220);
+
+  const wordmark = $('.footer-wordmark');
+  if (wordmark && observer) { splitLines(wordmark); tag(wordmark, '', 0, wordmark.parentElement); }
 
   // Hairlines that draw themselves.
   drawRule($('.services-list'), 'Top');
@@ -400,7 +404,34 @@ function setupShop() {
   });
 }
 
+/* Inertial scrolling for mouse and trackpad users (keyboard and touch stay native). */
+async function setupSmoothScroll() {
+  if (!motionOn || !finePointer.matches) return;
+  try {
+    const { default: Lenis } = await import('./vendor/lenis/lenis.js');
+    const lenis = new Lenis({ lerp: .085, wheelMultiplier: .95, autoRaf: true });
+    // Same-page anchors glide instead of jumping; Lenis honours the existing scroll-padding-top.
+    document.addEventListener('click', event => {
+      const link = event.target.closest?.('a[href*="#"]');
+      if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+      const url = new URL(link.href, location.href);
+      if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
+      const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      if (!target) return;
+      event.preventDefault();
+      history.pushState(null, '', url.hash);
+      lenis.scrollTo(target, { duration: 1.4, easing: t => 1 - Math.pow(1 - t, 4) });
+    });
+    if (document.documentElement.classList.contains('intro')) {
+      lenis.stop();
+      setTimeout(() => lenis.start(), 2000);
+    }
+    reduced.addEventListener('change', event => { if (event.matches) lenis.destroy(); });
+  } catch { /* Native scrolling remains. */ }
+}
+
 setupReveals();
+setupSmoothScroll();
 setupParallax();
 setupRibbon();
 setupAtelier();

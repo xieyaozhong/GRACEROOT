@@ -8,6 +8,7 @@
     "check": "node scripts/check-platform.mjs"
   },
   "dependencies": {
+    "lenis": "1.3.28",
     "opencc-js": "1.4.2",
     "three": "0.187.0"
   }

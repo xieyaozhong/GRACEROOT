@@ -1,0 +1,114 @@
+/*
+  Refinement layer — a quieter, more editorial finish on top of the existing style.
+  Same palette, typefaces and layout; what changes is the craft:
+  · Type: proportional CJK punctuation (palt), light display weights, balanced headline breaks.
+  · Rhythm: more air between sections, hairline-led eyebrows, thin drawn arrows on buttons.
+  · Finish: paper grain, a header that only draws its rule once you scroll, an oversized footer
+    wordmark, inertial scrolling on desktop and a short first-visit intro on the home page.
+*/
+:root{--ease-io:cubic-bezier(.76,0,.24,1)}
+html{scrollbar-width:thin;scrollbar-color:#aab4a2 transparent}
+body{font-kerning:normal;text-rendering:optimizeLegibility}
+
+/* Inertial scrolling (Lenis, desktop pointers only). */
+html.lenis{scroll-behavior:auto}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-stopped{overflow:clip}
+.lenis [data-lenis-prevent]{overscroll-behavior:contain}
+
+/* ---------- Typography ---------- */
+/* :root raises specificity: several page stylesheets use the font shorthand, which resets font-feature-settings. */
+:root :is(h1,h2,h3,.brand-name,.footer-brand,.product-tabs button,.intro-name){font-feature-settings:"palt" 1}
+h1,h2{text-wrap:balance}
+main p{text-wrap:pretty}
+:root :is(.hero,.page-hero,.partners-page) h1{font-weight:300;letter-spacing:.07em}
+:root h2{font-weight:300;letter-spacing:.075em}
+@media(min-width:1151px){.hero-platform .hero h1{font-size:clamp(40px,4.25vw,70px);line-height:1.44}}
+.hero-english,.partners-hero-english{font-weight:300;letter-spacing:.005em}
+.about-art-word,.partners-art-words{font-weight:300}
+.material-feature h3,.material-duo h3,.product-information h3,.service h3,.inquiry-direction-grid h3,.store-card .brand-description h3{font-weight:400;letter-spacing:.05em}
+.brand-name{font-weight:400;letter-spacing:.07em}
+.site-header nav a,.nav-contact{letter-spacing:.1em}
+.text-link{letter-spacing:.06em}
+.eyebrow,.partners-eyebrow{letter-spacing:.24em}
+.heading-note{letter-spacing:.03em}
+
+/* Eyebrows open with a short hairline that draws in on reveal. */
+:is(.section-heading,.hero-copy,.about-copy,.contact-inner,.home-partners-inner,.page-hero,.partners-hero-copy,.partners-section-heading,.inquiry-intro,.partners-preparation-intro,.partners-calculator-intro) :is(.eyebrow,.partners-eyebrow)::before{content:"";display:inline-block;width:36px;height:1px;margin-right:16px;vertical-align:.34em;background:currentColor;opacity:.5;transform-origin:0 50%;transition:transform 1.3s var(--ease-out) calc(var(--delay,0ms) + 150ms)}
+
+/* ---------- Rhythm ---------- */
+@media(min-width:681px){
+  .entry-section{padding-block:76px}
+  .brands-section{padding-block:150px 128px}
+  .material-collection,.material-technology{padding-top:122px;padding-bottom:122px}
+  .atelier{padding:132px 0 140px}
+  .about-section{padding-block:160px}
+  .services-section{padding-bottom:150px}
+  .home-partners{padding:124px 0}
+  .contact-section{padding:136px 0 128px}
+  .section-heading{margin-bottom:66px}
+  .store-section{padding-block:80px 120px}
+  .store-faq,.inquiry-directions{padding-block:110px}
+  .partners-page .partners-section{padding-block:125px}
+}
+
+/* ---------- Buttons: wider tracking and a thin drawn arrow ---------- */
+.button{gap:16px;letter-spacing:.14em;padding-inline:30px}
+.button::after{content:"";flex:none;width:22px;height:9px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 9'%3E%3Cpath d='M0 4.5h20.6M17.2 1l3.6 3.5-3.6 3.5' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 9'%3E%3Cpath d='M0 4.5h20.6M17.2 1l3.6 3.5-3.6 3.5' fill='none' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") center/contain no-repeat;transition:translate .7s var(--ease-out)}
+.button:hover::after,.button:focus-visible::after{translate:6px 0}
+@media(max-width:680px){.button{gap:10px;padding-inline:18px;letter-spacing:.1em}.button::after{width:16px}}
+
+/* ---------- Disclosures: thin plus signs instead of browser triangles ---------- */
+:is(.store-faq details,.brand-source)>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:20px}
+:is(.store-faq details,.brand-source)>summary::-webkit-details-marker{display:none}
+:is(.store-faq details,.brand-source)>summary::after{content:"";flex:none;width:15px;height:15px;background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat,linear-gradient(currentColor,currentColor) center/1px 100% no-repeat;transition:background-size .5s var(--ease-out),rotate .5s var(--ease-out)}
+:is(.store-faq details,.brand-source)[open]:not([data-state=closing])>summary::after{background-size:100% 1px,1px 0;rotate:180deg}
+.brand-card .brand-source>summary{justify-content:flex-start;gap:12px;font-size:14px;letter-spacing:.06em}
+.brand-card .brand-source>summary::after{width:11px;height:11px;order:-1}
+
+/* ---------- Header: no rule until the page moves ---------- */
+.has-motion .site-header{transition:transform .6s var(--ease-out),box-shadow .5s,border-color .5s,background-color .5s}
+.has-motion .site-header:not(.is-scrolled){border-bottom-color:transparent}
+
+/* ---------- Scroll cue under the hero copy ---------- */
+.hero-platform .hero{position:relative}
+.scroll-cue{position:absolute;left:max(6vw,calc((100vw - 1380px) / 2));bottom:30px;display:flex;align-items:center;gap:14px;font-size:11px;letter-spacing:.3em;color:var(--muted)}
+.scroll-cue i{position:relative;width:54px;height:1px;overflow:hidden;background:#cdd3c6}
+.scroll-cue i::after{content:"";position:absolute;inset:0;background:var(--green);transform:translateX(-101%)}
+@media(max-width:900px){.scroll-cue{display:none}}
+
+/* ---------- Footer wordmark ---------- */
+.footer-wordmark{margin:6px 0 30px;font:300 clamp(60px,15.6vw,236px)/.86 var(--latin);letter-spacing:-.012em;color:#21463b;white-space:nowrap;overflow:hidden;user-select:none}
+.footer-wordmark .line{display:inline-block}
+@media(max-width:680px){.footer-wordmark{font-size:15.2vw;margin:4px 0 22px}.eyebrow,.partners-eyebrow{letter-spacing:.16em}:is(.section-heading,.hero-copy,.about-copy,.contact-inner,.home-partners-inner,.page-hero,.partners-hero-copy,.partners-section-heading,.inquiry-intro,.partners-preparation-intro,.partners-calculator-intro) :is(.eyebrow,.partners-eyebrow)::before{width:22px;margin-right:10px}}
+
+/* ---------- First-visit intro on the home page ---------- */
+.intro-veil{display:none}
+
+/* ---------- Everything that moves ---------- */
+@media (prefers-reduced-motion:no-preference){
+  /* Paper grain: a still, almost invisible texture over the whole page. */
+  body::after{content:"";position:fixed;inset:0;z-index:150;pointer-events:none;opacity:.05;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .14 0 0 0 0 .1 0 0 0 1.1 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/200px 200px}
+
+  .reveal:is(.eyebrow,.partners-eyebrow)::before{transform:scaleX(0)}
+  .reveal.is-in:is(.eyebrow,.partners-eyebrow)::before{transform:none}
+  .scroll-cue{animation:rise 1s var(--ease-out) calc(var(--intro,0s) + 1.2s) backwards}
+  .scroll-cue i::after{animation:cue 2.6s var(--ease-io) calc(var(--intro,0s) + 1.6s) infinite}
+
+  .intro .intro-veil{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--green);color:#efe9d6;animation:veil-lift 1s var(--ease-io) 1.3s both}
+  .intro-inner{display:grid;justify-items:center;animation:intro-out .7s var(--ease-io) 1.15s both}
+  .intro-mark{width:64px;height:64px;margin-bottom:22px;fill:none;stroke:#efe9d6;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .intro-mark path{stroke-dasharray:1;stroke-dashoffset:1;animation:intro-draw 1s var(--ease-out) .05s forwards}
+  .intro-mark path+path{animation-delay:.25s}
+  .intro-mark circle{fill:#d6ad68;stroke:none;opacity:0;animation:intro-fade .5s ease .8s forwards}
+  .intro-name{font:300 22px/1.4 var(--serif);letter-spacing:.46em;text-indent:.46em;animation:rise .9s var(--ease-out) .3s backwards}
+  .intro-en{margin-top:8px;font-size:10px;letter-spacing:.42em;text-indent:.42em;color:#a8baa0;animation:rise .9s var(--ease-out) .42s backwards}
+  .intro{--intro:1.45s}
+}
+@keyframes cue{0%{transform:translateX(-101%)}55%,100%{transform:translateX(101%)}}
+@keyframes veil-lift{to{transform:translateY(-100%);visibility:hidden}}
+@keyframes intro-out{to{opacity:0;transform:translateY(-28px)}}
+@keyframes intro-draw{to{stroke-dashoffset:0}}
+@keyframes intro-fade{to{opacity:1}}
+
+@media print{body::after,.intro-veil,.scroll-cue{display:none!important}}
