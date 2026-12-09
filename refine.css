@@ -82,6 +82,42 @@ main p{text-wrap:pretty}
 .footer-wordmark .line{display:inline-block}
 @media(max-width:680px){.footer-wordmark{font-size:15.2vw;margin:4px 0 22px}.eyebrow,.partners-eyebrow{letter-spacing:.16em}:is(.section-heading,.hero-copy,.about-copy,.contact-inner,.home-partners-inner,.page-hero,.partners-hero-copy,.partners-section-heading,.inquiry-intro,.partners-preparation-intro,.partners-calculator-intro) :is(.eyebrow,.partners-eyebrow)::before{width:22px;margin-right:10px}}
 
+/* ---------- Line icons (assets/icons.svg) ---------- */
+.icon{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;overflow:visible}
+.icon-badge{display:grid;place-items:center;width:52px;height:52px;margin-bottom:22px;border:1px solid #c6cebf;border-radius:50%;color:var(--green);transition:background .6s var(--ease-out),color .6s,border-color .6s}
+.icon-badge .icon{width:23px;height:23px;stroke-width:1.15}
+:is(.entry-item,.inquiry-direction-grid article,.partners-directions article):hover .icon-badge{background:var(--green);border-color:var(--green);color:var(--paper)}
+.brand-strip span{display:inline-flex;align-items:center;gap:11px}
+.brand-strip .icon{width:17px;height:17px;stroke-width:1.5;color:#8b9a7f}
+.art-category{display:inline-flex;align-items:center;gap:8px}
+.art-category .icon{width:15px;height:15px;stroke-width:1.6;color:#9a764d}
+.art-action span .icon{width:14px;height:14px;stroke-width:1.8}
+.note-icon{width:15px;height:15px;margin-top:.32em;stroke-width:1.6;opacity:.75}
+.fine-print:has(>.note-icon){display:flex;align-items:flex-start;gap:10px}
+.fact-list{list-style:none;padding:0;margin:6px 0 18px;display:flex;flex-wrap:wrap;gap:10px 24px}
+.fact-list li{display:inline-flex;align-items:center;gap:9px;font-size:15px;color:#3e564a}
+.fact-list .icon{width:18px;height:18px;stroke-width:1.4;color:#9a764d}
+.material-duo .caution{display:flex;align-items:flex-start;gap:10px;margin:0;padding-top:14px;border-top:1px solid #dccdc5;font-size:14px;line-height:1.85;color:#6e5b4d}
+.caution .icon{width:16px;height:16px;margin-top:.3em;stroke-width:1.6;color:#a2694f}
+.material-list dt{display:flex;align-items:center;gap:8px}
+.material-list dt .icon{width:15px;height:15px;stroke-width:1.6;color:#8b9a7f}
+.rotation-button .icon{width:17px;height:17px;stroke-width:1.6}
+.text-link:has(>.icon){display:inline-flex;align-items:center;gap:8px}
+.text-link>.icon{width:15px;height:15px;stroke-width:1.6}
+.tech-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.tech-head .icon{width:30px;height:30px;stroke-width:1.05;color:var(--green)}
+.tech-head span{font:400 22px/1 var(--latin);letter-spacing:.04em;color:#ad956a}
+.service-en{display:inline-flex;align-items:center;gap:12px}
+.service-en .icon{width:20px;height:20px;stroke-width:1.3;color:var(--green)}
+.partner-features span{display:inline-flex;align-items:center;gap:8px}
+.partner-features .icon,.inquiry-hero-note>div .icon{width:16px;height:16px;stroke-width:1.5;color:#9a764d}
+.inquiry-hero-note>div span{display:inline-flex;align-items:center;gap:8px}
+.name-meaning{list-style:none;padding:0;margin:8px 0 30px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line)}
+.name-meaning li{padding:18px 12px 0 0;font-size:13px;line-height:1.7;letter-spacing:.06em;color:var(--muted)}
+.name-meaning li+li{padding-left:22px;border-left:1px solid var(--line)}
+.name-meaning span{display:block;margin-bottom:6px;font:300 34px/1.25 var(--serif);color:var(--green)}
+@media(max-width:680px){.icon-badge{width:46px;height:46px;margin-bottom:18px}.icon-badge .icon{width:21px;height:21px}.brand-strip .icon{width:14px;height:14px}.brand-strip span{gap:8px}.name-meaning li+li{padding-left:14px}.name-meaning span{font-size:28px}.fact-list{gap:8px 18px}}
+
 /* ---------- First-visit intro on the home page ---------- */
 .intro-veil{display:none}
 
@@ -94,6 +130,10 @@ main p{text-wrap:pretty}
   .reveal.is-in:is(.eyebrow,.partners-eyebrow)::before{transform:none}
   .scroll-cue{animation:rise 1s var(--ease-out) calc(var(--intro,0s) + 1.2s) backwards}
   .scroll-cue i::after{animation:cue 2.6s var(--ease-io) calc(var(--intro,0s) + 1.6s) infinite}
+
+  /* Icons in badges, the technology grid and the services list draw themselves as their block appears. */
+  .reveal :is(.icon-badge,.tech-head,.service-en) .icon{stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset 1.9s var(--ease-soft) calc(var(--delay,0ms) + 300ms),opacity .4s ease calc(var(--delay,0ms) + 300ms)}
+  .reveal.is-in :is(.icon-badge,.tech-head,.service-en) .icon{stroke-dashoffset:0;opacity:1}
 
   .intro .intro-veil{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--green);color:#efe9d6;animation:veil-lift 1s var(--ease-io) 1.3s both}
   .intro-inner{display:grid;justify-items:center;animation:intro-out .7s var(--ease-io) 1.15s both}

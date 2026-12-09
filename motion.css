@@ -13,7 +13,6 @@
 .line{display:inline-block;vertical-align:top}
 .media-frame{display:block;position:relative;overflow:hidden}
 .scroll-progress{position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--gold);transform-origin:0 50%;transform:scaleX(var(--progress,0));pointer-events:none}
-.material-tech-grid article>span{display:block;font:400 24px/1 var(--latin);color:#ad956a;margin-bottom:14px;letter-spacing:.04em}
 .contact-section{position:relative;overflow:hidden;isolation:isolate}
 .contact-section::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(620px circle at var(--mx) var(--my),rgba(206,222,182,.13),transparent 62%)}
 .contact-botanical{position:absolute;right:-40px;bottom:-70px;width:min(360px,34vw);z-index:-1;opacity:.22;pointer-events:none;rotate:-14deg}
