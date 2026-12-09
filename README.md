@@ -47,3 +47,16 @@ GLB 包含實體幾何、PBR 材質與內嵌貼圖，經 Khronos glTF Validator 
 驗證指令 `npm run check` 涵蓋四頁跨頁連結、ARIA 參照、JavaScript 語法、GLB、分潤四捨五入與退款情境、繁簡轉換模組。
 
 同步保留遠端 `44b73b8` 的公司英文名稱、公司介紹、四項技術平台、產品選集與 `assets/materials/` 品牌素材。既有品牌素材與 3D 概念展示分別標示，不將概念模型當作實品規格。
+
+## 動態互動層（2026-12-09）
+
+`motion.css` 與 `motion.js` 由四個頁面共用，在不改變既有版面、字體與色彩的前提下加入動態。參考 Awwwards 上的天然保養網站：[TrueKind](https://tympanus.net/codrops/2025/06/25/designing-truekind-a-skincare-brands-journey-through-moodboards-motion-and-meaning/)（Site of the Day：標題逐行浮現、植物線條描繪、克制的動態）、[Koba Skincare](https://www.awwwards.com/sites/koba-skincare)（Honorable Mention：鼠尾草綠色調、緩慢的品牌敘事）與 [Uruoi](https://www.awwwards.com/sites/uruoi-japanese-skincare)（Site of the Day：日式留白）；未使用其素材或程式碼，也不依賴外部動畫函式庫。
+
+- 首屏：標題逐行從遮罩中升起、情境圖由下而上展開，並有緩慢飄移的光影；滑鼠移動時圖片微幅偏移。
+- 捲動：章節標題逐行浮現、圖片自框內展開、細線自左而右描繪、植物線稿逐筆畫出，圖片帶輕微視差。
+- 導覽列：往下閱讀時收起、往上時出現，底部金色細線顯示閱讀進度。
+- 營運領域條：改為跟隨捲動移動的文字帶，停止捲動即靜止。
+- 互動：按鈕填色與輕微磁吸、文字連結底線重繪、品牌卡箭頭轉向與「探索」游標、3D 分頁滑動指示線與內容淡入、手風琴依實際高度展開、商城篩選後卡片重新排入、聯絡區光線跟隨滑鼠。
+- 跨頁：支援的瀏覽器以 View Transitions 淡入切換頁面。
+
+所有初始隱藏狀態只在 `prefers-reduced-motion: no-preference` 下生效，且由 JavaScript 加上類別；無 JavaScript 或偏好減少動態時，網站維持原本的靜態版面。首屏動畫為純 CSS。繁簡切換沿用原文字節點，跑馬燈複本會在切換語言後重建。
