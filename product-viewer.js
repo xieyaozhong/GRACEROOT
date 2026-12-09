@@ -2,16 +2,25 @@ import * as THREE from './vendor/three.module.js';
 import { OrbitControls } from './vendor/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from './vendor/addons/environments/RoomEnvironment.js';
 import { GLTFExporter } from './vendor/addons/exporters/GLTFExporter.js';
-import { createProduct, disposeProduct, PRODUCT_META } from './product-models.js';
+import { createProduct, disposeProduct, applyColors, PRODUCT_META } from './product-models.js';
+
+// Frame any product from its own bounds, so new templates need no hand-tuned camera.
+const VIEW_DIRECTION = new THREE.Vector3(.42, .2, .88).normalize();
+function framing(product) {
+  const box = new THREE.Box3().setFromObject(product);
+  const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
+  const extent = Math.max(size.y, size.x * 1.15, size.z * 1.15);
+  return { target: new THREE.Vector3(0, center.y, 0), distance: extent * 2.4 + 1.1 };
+}
 
 // Card stills share the exact geometry and materials used by the interactive viewer.
-export function mountProductPreview(container,id) {
+export function mountProductPreview(container,id,colors) {
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
   renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.9;
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.setClearColor(0,0);
   const canvas=renderer.domElement;canvas.setAttribute('aria-hidden','true');canvas.style.cssText='display:block;width:100%;height:100%;';container.appendChild(canvas);
-  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(32,1,.1,100),product=createProduct(id);
+  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(32,1,.1,100),product=createProduct(id,colors);
   scene.add(product);
   const room=new RoomEnvironment(),generator=new THREE.PMREMGenerator(renderer),environment=generator.fromScene(room,.04);scene.environment=environment.texture;scene.environmentIntensity=.7;room.dispose();generator.dispose();
   scene.add(new THREE.HemisphereLight('#fff8ec','#d1c3af',.8));
@@ -19,8 +28,7 @@ export function mountProductPreview(container,id) {
   const fill=new THREE.DirectionalLight('#ffffff',.8);fill.position.set(4,2,1);scene.add(fill);
   const rim=new THREE.DirectionalLight('#fff1da',1.5);rim.position.set(1,4,-4);scene.add(rim);
   const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.ShadowMaterial({opacity:.1}));floor.rotation.x=-Math.PI/2;floor.position.y=-.005;floor.receiveShadow=true;scene.add(floor);
-  const y=id==='yanyu' ? .82 : 1.39;
-  camera.position.set(id==='grace'?2.9:2.5,y+1.05,id==='yanyu'?4.9:6.3);camera.lookAt(0,y,0);
+  const view=framing(product);camera.position.copy(view.target).addScaledVector(VIEW_DIRECTION,view.distance*.92);camera.lookAt(view.target);
   let image=null,released=false,disposed=false;
   function releaseRenderer() {
     if(released)return;
@@ -39,7 +47,7 @@ export function mountProductPreview(container,id) {
   return {get canvas(){return image||canvas;},dispose(){disposed=true;releaseRenderer();image?.remove();}};
 }
 
-export async function initProductViewer({ container, onChange = () => {}, onReady = () => {}, onError = () => {} }) {
+export async function initProductViewer({ container, product: initialProduct = 'niaier', colors: initialColors, onChange = () => {}, onReady = () => {}, onError = () => {} }) {
   if(!container) throw new Error('A product viewer container is required.');
   let renderer;
   try { renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'}); }
@@ -63,7 +71,7 @@ export async function initProductViewer({ container, onChange = () => {}, onRead
   const controls=new OrbitControls(camera,canvas);
   canvas.style.touchAction='pan-y';
   controls.enableDamping=true;controls.dampingFactor=.075;controls.enablePan=false;
-  controls.minDistance=4.3;controls.maxDistance=10;controls.minPolarAngle=.45;controls.maxPolarAngle=Math.PI*.51;
+controls.minPolarAngle=.45;controls.maxPolarAngle=Math.PI*.51;
   controls.autoRotateSpeed=.55;controls.rotateSpeed=.65;controls.enableZoom=false;
   // Preserve vertical page scrolling on touch screens; rotate with a single horizontal gesture.
   controls.touches.ONE=THREE.TOUCH.ROTATE;controls.touches.TWO=THREE.TOUCH.DOLLY_ROTATE;
@@ -86,8 +94,10 @@ export async function initProductViewer({ container, onChange = () => {}, onRead
   const shadowTexture=new THREE.CanvasTexture(shadowCanvas);
   const contact=new THREE.Mesh(new THREE.PlaneGeometry(3.2,2.4),new THREE.MeshBasicMaterial({map:shadowTexture,transparent:true,depthWrite:false}));contact.rotation.x=-Math.PI/2;contact.position.y=.002;scene.add(contact);
   function reset() {
-    controls.target.set(0,currentId==='yanyu' ? .82 : 1.39,0);
-    camera.position.set(currentId==='yanyu'?2.5:currentId==='grace'?3.3:3.15,currentId==='yanyu'?2.15:2.9,currentId==='yanyu'?5.4:currentId==='grace'?6.5:6.7);
+    const view=framing(product);
+    controls.target.copy(view.target);
+    controls.minDistance=view.distance*.62;controls.maxDistance=view.distance*1.45;
+    camera.position.copy(view.target).addScaledVector(VIEW_DIRECTION,view.distance);
     controls.update();
   }
   function zoomIn(){const direction=camera.position.clone().sub(controls.target);direction.setLength(Math.max(controls.minDistance,direction.length()*.85));camera.position.copy(controls.target).add(direction);controls.update();}
@@ -110,11 +120,12 @@ export async function initProductViewer({ container, onChange = () => {}, onRead
     camera.position.copy(controls.target).add(new THREE.Vector3().setFromSpherical(orbit));controls.update();
   }
   canvas.addEventListener('keydown',handleKeyDown);
-  function setProduct(id) {
+  function setProduct(id,colors) {
     if(!PRODUCT_META[id]) return false;
     if(product){scene.remove(product);disposeProduct(product);}
-    currentId=id;product=createProduct(id);scene.add(product);reset();onChange(id);return true;
+    currentId=id;product=createProduct(id,colors);scene.add(product);reset();onChange(id);return true;
   }
+  function setColors(colors) { if(product) applyColors(product,colors); }
   function resize() {
     const {width,height}=container.getBoundingClientRect();
     if(width<1||height<1)return;
@@ -135,22 +146,23 @@ export async function initProductViewer({ container, onChange = () => {}, onRead
     const delta=last?Math.min((time-last)/1000,.1):1/30;last=time;
     controls.autoRotate=autoRotate;controls.update(delta);renderer.render(scene,camera);
   }
-  setProduct('niaier');resize();renderer.render(scene,camera);onReady();frame=requestAnimationFrame(render);
+  setProduct(initialProduct,initialColors);resize();renderer.render(scene,camera);onReady();frame=requestAnimationFrame(render);
   return {
     setProduct,
+    setColors,
     setAutoRotate(value){autoRotate=Boolean(value);return autoRotate;},
     reset,
     zoomIn,
     zoomOut,
-    async download() {
+    async download(fileName) {
       const exportingId=currentId;
       const clone=product.clone(true);clone.rotation.set(0,0,0);clone.updateMatrixWorld(true);
       const exporter=new GLTFExporter();
       const result=await exporter.parseAsync(clone,{binary:true,onlyVisible:true,maxTextureSize:2048});
       const url=URL.createObjectURL(new Blob([result],{type:'model/gltf-binary'}));
-      const anchor=document.createElement('a');anchor.href=url;anchor.download=PRODUCT_META[exportingId].file;anchor.click();
+      const anchor=document.createElement('a');anchor.href=url;anchor.download=fileName||PRODUCT_META[exportingId].file;document.body.append(anchor);anchor.click();anchor.remove();
       setTimeout(()=>URL.revokeObjectURL(url),10000);
-      return {name:PRODUCT_META[exportingId].file,size:result.byteLength};
+      return {name:fileName||PRODUCT_META[exportingId].file,size:result.byteLength};
     },
     dispose(){
       disposed=true;cancelAnimationFrame(frame);resizeObserver.disconnect();intersectionObserver.disconnect();controls.dispose();reduced.removeEventListener('change',updateReducedMotion);canvas.removeEventListener('webglcontextlost',handleContextLoss);canvas.removeEventListener('keydown',handleKeyDown);

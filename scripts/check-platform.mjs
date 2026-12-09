@@ -25,7 +25,9 @@ for(const [name,{html}] of documents){
  }
 }
 for(const script of (await readdir('.')).filter(f=>f.endsWith('.js')))execFileSync(process.execPath,['--check',script]);
-for(const filename of ['graceroot-journal-concept.glb','niaier-pump-bottle-concept.glb','yanyu-glass-jar-concept.glb']){
+const {PRODUCTS}=await import('../product-catalog.js');
+const modelFiles=Object.values(PRODUCTS).map(item=>item.file);
+for(const filename of modelFiles){
  const buffer=await readFile(`assets/models/${filename}`);
  assert.equal(buffer.readUInt32LE(0),0x46546c67);assert.equal(buffer.readUInt32LE(4),2);assert.equal(buffer.readUInt32LE(8),buffer.length);
  const gltf=JSON.parse(buffer.subarray(20,20+buffer.readUInt32LE(12)).toString());
@@ -39,4 +41,4 @@ assert.throws(()=>calculateCommission(100,1000,101),RangeError);
 assert.throws(()=>calculateCommission(100,10001,0),RangeError);
 const convert=Converter({from:'tw',to:'cn'});
 assert.equal(convert('綠維康生技，合作資料未傳送。'),'绿维康生技，合作资料未传送。');
-console.log('Passed: 4 pages, local links and ARIA references, JS syntax, 3 GLBs, commission/refund cases and Chinese converter.');
+console.log(`Passed: 4 pages, local links and ARIA references, JS syntax, ${modelFiles.length} GLBs, commission/refund cases and Chinese converter.`);

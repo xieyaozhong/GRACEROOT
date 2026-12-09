@@ -22,7 +22,7 @@ npm run check
 - `assets/models/niaier-pump-bottle-concept.glb`
 - `assets/models/yanyu-glass-jar-concept.glb`
 
-GLB 包含實體幾何、PBR 材質與內嵌貼圖，經 Khronos glTF Validator 驗證：三檔皆為 0 errors、0 warnings。這些是包裝外觀概念，未依實際尺寸、容量或製程規格建模，不是製造用 CAD。
+GLB 包含實體幾何、PBR 材質與內嵌貼圖，經 Khronos glTF Validator 驗證：九個檔案皆為 0 errors、0 warnings。這些是包裝外觀概念，未依實際尺寸、容量或製程規格建模，不是製造用 CAD。
 
 重建模型需額外安裝 `@napi-rs/canvas`，再執行 `node scripts/export-models.mjs`；或透過 `GRACEROOT_CANVAS_MODULE` 指定該套件的入口。下載按鈕直接提供已驗證的 GLB，無 WebGL 的裝置仍可下載。
 
@@ -79,3 +79,12 @@ GLB 包含實體幾何、PBR 材質與內嵌貼圖，經 Khronos glTF Validator 
 - `assets/icons.svg`：自繪的細線圖示集（24px 格線、圓角線端，與品牌標誌的線條一致），以 `<use href="assets/icons.svg#i-名稱">` 引用，顏色與線寬由 CSS 控制。包含葉片、水滴、膠囊、燒瓶、分子、脈搏、盾牌、星芒、地球、連結、帳冊、月曆、下載、資訊、警示、幸運草、燕子、瓶身、層次、色票、箭頭、旋轉、地點、相機、羽毛筆與人群。
 - 圖示用於營運領域文字帶、首頁入口、品牌卡分類、技術平台、服務項目、夥伴功能、3D 規格表、下載按鈕、各段說明文字，以及研發與夥伴頁的合作方向卡片；圓框圖示與技術、服務圖示會在區塊出現時描繪。
 - 首頁文案縮短：首屏說明、入口說明、品牌描述、章節旁註、關於我們與聯絡區。綠維康命名改為「綠／維／康」三欄。Niaier 噴霧資訊改為規格列與警示框，警語內容完整保留；所有概念示意與「未開放交易」說明皆保留。
+
+## 3D 換色與產品樣板（2026-12-09）
+
+- `product-catalog.js`：系列、樣板文案、色票與預設配色，網頁與 3D 模型共用；不載入 Three.js，首頁可以直接使用。
+- 系列分為 GRACEROOT、Niaier、YAN YU 與 OEM 樣板，共九個樣板：筆記本、壓頭瓶、噴霧瓶、玻璃罐、面膜袋，以及代工用的滴管瓶、乳霜罐、保健食品瓶與軟管。代工樣板標籤一律為「YOUR BRAND」示意。
+- 每個樣板可選主體顏色（含自訂顏色）與配件質感；金屬色以金屬材質呈現，印刷文字會依底色自動切換深淺。換色只更新材質，不重建模型。
+- 下載按鈕匯出目前配色的 GLB（檔名附色碼）；無法顯示 3D 的裝置改為下載 `assets/models/` 中的預設配色檔。
+- 相機依模型外框自動取景；`node scripts/export-models.mjs` 會重建全部九個 GLB，`npm run check` 會檢查全部九個檔案。
+- 色票與分頁皆可用鍵盤方向鍵操作，並支援繁簡切換。

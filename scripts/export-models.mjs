@@ -19,7 +19,7 @@ globalThis.FileReader=class {
 const {createProduct,disposeProduct,PRODUCT_META}=await import('../product-models.js');
 const destination=new URL('../assets/models/',import.meta.url);
 await mkdir(destination,{recursive:true});
-for(const id of ['grace','niaier','yanyu']) {
+for(const id of Object.keys(PRODUCT_META)) {
   const product=createProduct(id);product.updateMatrixWorld(true);
   const binary=await new GLTFExporter().parseAsync(product,{binary:true,maxTextureSize:2048});
   const data=Buffer.from(binary);
